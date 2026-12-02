@@ -238,8 +238,9 @@ rutaAdmin.post('/usuarios/:id/aprobar', ...soloAdmin, async (req, res) => {
     const u = us[0];
     if (!u) return { e: [404, 'NO_ENCONTRADO', 'Usuario no encontrado.'] };
     if (u.estado !== 'pendiente') return { e: [409, 'ESTADO_INVALIDO', 'Solo se puede aprobar una cuenta pendiente de aprobación.', { estado: u.estado }] };
-    await cx.execute(`UPDATE usuarios SET estado = 'activo' WHERE id = ?`, [u.id]);
-    await auditar(cx, req, 'usuario_aprobado', 'usuarios', u.id, { estado: u.estado }, { estado: 'activo' });
+    // Al aprobar, el administrador ya confirmó el celular por WhatsApp (ver registro-pin): queda verificado.
+    await cx.execute(`UPDATE usuarios SET estado = 'activo', telefono_verificado = 1 WHERE id = ?`, [u.id]);
+    await auditar(cx, req, 'usuario_aprobado', 'usuarios', u.id, { estado: u.estado }, { estado: 'activo', telefono_verificado: 1 });
     return { datos: { id: Number(u.id), nombre: u.nombre, apellido: u.apellido, telefono: u.telefono, email: u.email, rol: u.rol, estado: 'activo' } };
   });
   if (r.e) return error(res, ...r.e);

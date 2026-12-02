@@ -5,7 +5,7 @@ import { normalizarTelefono } from '../validador.js';
 import { ajusteNumero } from '../servicios/ajustes.js';
 import { obtenerUsuario } from '../servicios/usuarios.js';
 import { hashToken, nuevoToken, fechaUtcSql } from '../seguridad.js';
-import { urlActivacionWhatsapp } from '../servicios/activacionWhatsapp.js';
+import { urlActivacionWhatsapp, urlAyudaPinWhatsapp } from '../servicios/activacionWhatsapp.js';
 import { pinCorrecto } from '../servicios/pin.js';
 
 export const rutaEntrar = Router();
@@ -35,6 +35,13 @@ async function registrarFallo(telefono, ip) {
     [telefono, ip],
   );
 }
+
+// GET /entrar/ayuda-pin?telefono=7XXXXXXX — enlace de WhatsApp a soporte para quien olvidó su PIN.
+// Siempre responde igual, exista o no la cuenta: no revela qué números están registrados.
+rutaEntrar.get('/ayuda-pin', (req, res) => {
+  const telefono = normalizarTelefono(req.query.telefono);
+  return ok(res, { whatsapp_url: urlAyudaPinWhatsapp({ telefono }) });
+});
 
 // POST /entrar { telefono, pin } → { token, expira_en, usuario } (mismo formato que /otp/verificar)
 rutaEntrar.post('/', async (req, res) => {

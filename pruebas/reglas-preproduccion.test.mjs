@@ -74,7 +74,7 @@ test('rutas declaradas por Android existen en las rutas HTTP montadas por la API
     rutaComercio: 'rutas/comercio.js', rutaMedia: 'rutas/media.js',
     rutaComerciosPublicos: 'rutas/comerciosPublicos.js', rutaOperaciones: 'rutas/billetera.js', rutaPedidos: 'rutas/pedidos.js', rutaNotificaciones: 'rutas/notificaciones.js',
     rutaFeedback: 'rutas/feedback.js', rutaEnvios: 'rutas/envios.js', rutaUbicaciones: 'rutas/ubicaciones.js',
-    rutaEntrar: 'rutas/entrar.js', rutaRegistroPin: 'rutas/registroPin.js', rutaCuenta: 'rutas/cuenta.js',
+    rutaEntrar: 'rutas/entrar.js', rutaRegistroPin: 'rutas/registroPin.js', rutaCuenta: 'rutas/cuenta.js', rutaRetos: 'rutas/retos.js',
   };
   const montajes = new Map();
   for (const m of app.matchAll(/app\.use\((?:'([^']*)',\s*)?conCaptura\((ruta\w+)\)\)/g)) {

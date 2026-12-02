@@ -9,6 +9,7 @@ import { calcularTarifaDeUna, enteroBs } from '../servicios/tarifas.js';
 import { config } from '../config.js';
 import { iguales } from '../seguridad.js';
 import { notificarEstadoViaje, avisarOfertaNueva, emitirUbicacionViaje, emitirUbicacionPedido } from '../tiempoReal.js';
+import { registrarPresenciaSegura } from '../servicios/retos.js';
 
 export const rutaViajes = Router();
 const ROLES_CONDUCTOR = ['conductor'];
@@ -446,6 +447,9 @@ rutaViajes.post('/ubicacion-conductor', autenticar, async (req, res) => {
        precision_m=VALUES(precision_m), es_mock=VALUES(es_mock), actualizado_en=UTC_TIMESTAMP(3)`,
     [c.conductor_id, p.latitud, p.longitud, p.rumbo, p.precision, p.esMock ? 1 : 0],
   );
+  // Retos: suma tiempo en línea (solo si está disponible o en servicio y el GPS no es simulado).
+  // Es secundario: un fallo aquí nunca impide que se guarde la ubicación.
+  if (!p.esMock && ['disponible', 'en_viaje'].includes(c.estado_operativo)) await registrarPresenciaSegura(db, c.conductor_id);
   // Etapa 9: si el conductor tiene un viaje activo, esta misma ubicación se guarda en el recorrido
   // y se envía al pasajero. Así el servicio en segundo plano de la app no necesita saber el id del viaje.
   let viajeActivoId = null;

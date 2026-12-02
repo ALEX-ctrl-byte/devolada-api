@@ -4,6 +4,7 @@ import { config } from './config.js';
 import { db } from './db.js';
 import { iniciarTiempoReal } from './tiempoReal.js';
 import { expirarPedidosPendientes } from './rutas/pedidos.js';
+import { aplicarMigracionRetos } from './servicios/esquema.js';
 
 // Etapa 9: Express y Socket.IO comparten el mismo servidor HTTP y el mismo puerto.
 // Sin indicar host, Node escucha en IPv4 e IPv6 a la vez.
@@ -20,6 +21,11 @@ intervaloCaducidadPedidos.unref?.();
 setTimeout(() => {
   expirarPedidosPendientes().catch((e) => console.error('[pedidos] error en caducidad inicial:', e.message));
 }, 2_000).unref?.();
+
+// Retos: crea las tablas que falten al arrancar (idempotente y sin tocar datos). No bloquea el inicio de la API.
+aplicarMigracionRetos()
+  .then((r) => console.log(`[retos] migración: ${r.estado}${r.sentencias ? ` (${r.sentencias} sentencias)` : ''}`))
+  .catch((e) => console.error('[retos] no se pudo aplicar la migración automática:', e.message));
 
 servidor.listen(config.puerto, () => {
   console.log(`De Volada API escuchando en el puerto ${config.puerto}  ->  http://localhost:${config.puerto}`);

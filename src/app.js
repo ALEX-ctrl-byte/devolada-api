@@ -25,6 +25,7 @@ import { rutaEnvios } from './rutas/envios.js';
 import { rutaUbicaciones } from './rutas/ubicaciones.js';
 import { rutaNotificaciones } from './rutas/notificaciones.js';
 import { rutaLegal } from './rutas/legal.js';
+import { rutaRetos, rutaRetosAdmin } from './rutas/retos.js';
 
 // Express 4 no captura errores de funciones async; este envoltorio los pasa al manejador global.
 function conCaptura(router) {
@@ -88,11 +89,13 @@ app.use('/cuenta', limite(3_600_000, 10), conCaptura(rutaCuenta)); // DELETE /cu
 app.use('/ciudades', conCaptura(rutaCiudades));
 app.use(conCaptura(rutaPerfil)); // PUT /perfil
 app.use('/conductor', conCaptura(rutaConductor));
+app.use('/admin/retos', conCaptura(rutaRetosAdmin)); // administración de retos y premios (antes que /admin)
 app.use('/admin', conCaptura(rutaAdmin));
 app.use('/viajes', conCaptura(rutaViajes));
 app.use('/comercio', conCaptura(rutaComercio));
 app.use('/media', conCaptura(rutaMedia)); // solo logos e imágenes públicas de comercios
 app.use('/comercios', conCaptura(rutaComerciosPublicos)); // directorio público: solo comercios aprobados
+app.use('/retos', conCaptura(rutaRetos)); // camino de retos para conductores y comercios
 app.use('/operaciones', conCaptura(rutaOperaciones)); // cuenta de operaciones para conductores y comercios
 app.use('/billetera', (_req, res) => error(res, 410, 'BILLETERA_REEMPLAZADA', 'La billetera fue reemplazada por Operaciones. Actualiza la aplicación.')); // bloquea el contrato anterior
 app.use('/pedidos', conCaptura(rutaPedidos)); // pedidos de comercio, asignación de delivery y cobros directos al receptor
